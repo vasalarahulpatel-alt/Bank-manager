@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bank Queue Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: white;
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .btn-serve {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .btn-clear {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .queue-display {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            padding: 30px;
+            min-height: 200px;
+            margin-bottom: 20px;
+        }
+
+        .queue-title {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .queue-container {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .customer-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            min-width: 120px;
+            text-align: center;
+            animation: slideIn 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .customer-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+
+        .customer-card.serving {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            animation: pulse 1s infinite;
+        }
+
+        .customer-icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .customer-id {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .customer-card.serving .customer-id {
+            color: white;
+        }
+
+        .customer-label {
+            font-size: 0.8em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .customer-card.serving .customer-label {
+            color: rgba(255,255,255,0.9);
+        }
+
+        .arrow {
+            font-size: 2em;
+            color: #667eea;
+            animation: bounce 1s infinite;
+        }
+
+        .empty-queue {
+            text-align: center;
+            color: #999;
+            font-size: 1.2em;
+            padding: 40px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 500;
+            animation: slideDown 0.3s ease;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateX(0);
+            }
+            50% {
+                transform: translateX(5px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏦 Bank Queue Management</h1>
+        <p class="subtitle">Efficient Customer Service System</p>
+
+        <div id="messageArea"></div>
+
+        <div class="controls">
+            <div class="input-group">
+                <input type="number" id="customerInput" placeholder="Enter Customer ID" min="1">
+                <button class="btn-add" onclick="addCustomer()">➕ Add</button>
+            </div>
+            <button class="btn-serve" onclick="serveCustomer()">✅ Serve Next</button>
+            <button class="btn-clear" onclick="clearQueue()">🗑️ Clear All</button>
+        </div>
+
+        <div class="queue-display">
+            <div class="queue-title">Current Queue</div>
+            <div class="queue-container" id="queueDisplay">
+                <div class="empty-queue">No customers in queue</div>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="totalInQueue">0</div>
+                <div class="stat-label">In Queue</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalServed">0</div>
+                <div class="stat-label">Served Today</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalAdded">0</div>
+                <div class="stat-label">Total Added</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let queue = [];
+        let totalServed = 0;
+        let totalAdded = 0;
+        let currentServing = null;
+
+        function showMessage(text, type) {
+            const messageArea = document.getElementById('messageArea');
+            messageArea.innerHTML = `<div class="message ${type}">${text}</div>`;
+            setTimeout(() => {
+                messageArea.innerHTML = '';
+            }, 3000);
+        }
+
+        function addCustomer() {
+            const input = document.getElementById('customerInput');
+            const customerId = input.value.trim();
+
+            if (!customerId) {
+                showMessage('Please enter a Customer ID', 'error');
+                return;
+            }
+
+            if (queue.includes(customerId)) {
+                showMessage(`Customer ${customerId} is already in queue!`, 'error');
+                return;
+            }
+
+            queue.push(customerId);
+            totalAdded++;
+            input.value = '';
+            showMessage(`Customer ${customerId} joined the queue.`, 'success');
+            updateDisplay();
+        }
+
+        function serveCustomer() {
+            if (currentServing) {
+                showMessage('Please wait, currently serving a customer...', 'info');
+                setTimeout(() => {
+                    currentServing = null;
+                    updateDisplay();
+                }, 2000);
+                return;
+            }
+
+            if (queue.length === 0) {
+                showMessage('Queue is empty! No customers to serve.', 'error');
+                return;
+            }
+
+            currentServing = queue.shift();
+            totalServed++;
+            showMessage(`Customer ${currentServing} is being served.`, 'info');
+            updateDisplay();
+
+            setTimeout(() => {
+                currentServing = null;
+                updateDisplay();
+            }, 2000);
+        }
+
+        function clearQueue() {
+            if (queue.length === 0 && !currentServing) {
+                showMessage('Queue is already empty!', 'info');
+                return;
+            }
+            queue = [];
+            currentServing = null;
+            showMessage('Queue cleared successfully!', 'success');
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            const queueDisplay = document.getElementById('queueDisplay');
+            
+            if (queue.length === 0 && !currentServing) {
+                queueDisplay.innerHTML = '<div class="empty-queue">No customers in queue</div>';
+            } else {
+                let html = '';
+                
+                if (currentServing) {
+                    html += `
+                        <div class="customer-card serving">
+                            <div class="customer-icon">👤</div>
+                            <div class="customer-id">${currentServing}</div>
+                            <div class="customer-label">SERVING NOW</div>
+                        </div>
+                    `;
+                    if (queue.length > 0) {
+                        html += '<div class="arrow">→</div>';
+                    }
+                }
+
+                queue.forEach((customer, index) => {
+                    html += `
+                        <div class="customer-card">
+                            <div class="customer-icon">👤</div>
+                            <div class="customer-id">${customer}</div>
+                            <div class="customer-label">Position ${index + 1}</div>
+                        </div>
+                    `;
+                    if (index < queue.length - 1) {
+                        html += '<div class="arrow">→</div>';
+                    }
+                });
+
+                queueDisplay.innerHTML = html;
+            }
+
+            document.getElementById('totalInQueue').textContent = queue.length;
+            document.getElementById('totalServed').textContent = totalServed;
+            document.getElementById('totalAdded').textContent = totalAdded;
+        }
+
+        // Allow Enter key to add customer
+        document.getElementById('customerInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addCustomer();
+            }
+        });
+
+        // Initialize display
+        updateDisplay();
+    </script>
+</body>
+</html>
